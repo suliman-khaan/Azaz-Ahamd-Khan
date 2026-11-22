@@ -161,7 +161,11 @@ export default function LegalDisclaimer() {
 
         {/* Bottom Navigation */}
         <div className="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-parchment-300/60 text-center sm:text-left">
-          <div>&copy; {CURRENT_YEAR} Azaz &amp; Associates LLP. All Rights Reserved.</div>
+          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3">
+            <span>&copy; {CURRENT_YEAR} Azaz &amp; Associates LLP. All Rights Reserved.</span>
+            <span className="hidden sm:inline text-white/20">&bull;</span>
+            <span className="text-[11px]">Developed by <a href="https://sulimankhan.pro" target="_blank" rel="noopener noreferrer" className="text-gold-400 hover:text-gold-300 font-medium transition-colors">Suliman K.</a></span>
+          </div>
           <div className="flex items-center gap-6 text-[11px] uppercase tracking-wider">
             <a href="/" className="hover:text-gold-300 transition-colors">Home</a>
             <span>&bull;</span>
