@@ -53,13 +53,16 @@ async function scrapeReviews(): Promise<ScrapedReview[]> {
           const ratingMatch = ratingAria.match(/(\d+(\.\d+)?)/)
           const rating = ratingMatch ? parseFloat(ratingMatch[1]) : 5
           const text = card.querySelector('.wiI7pd')?.textContent?.trim() || ''
-          // The relative-time span sits alongside a "New" badge div; pick the
-          // span whose own text isn't empty and isn't that badge.
+          // The relative-time span sits next to a "New" badge and an icon-font
+          // glyph (a Private Use Area code point with no visible character in
+          // a normal font, used for Google's own icon rendering) — skip both
+          // and keep only a span that has real, readable text.
+          const isIconGlyph = (t: string) => /^[\uE000-\uF8FF]+$/.test(t)
           const dateSpans = Array.from(card.querySelectorAll('.DU9Pgb span'))
           const relativeTime =
             dateSpans
               .map((el) => el.textContent?.trim() || '')
-              .find((t) => t && t.toLowerCase() !== 'new') || ''
+              .find((t) => t && t.toLowerCase() !== 'new' && !isIconGlyph(t)) || ''
           const photoEl = card.querySelector('.WEBjve img') as HTMLImageElement | null
           const profilePhoto = photoEl?.src || null
           return { author, rating, text, relativeTime, profilePhoto }

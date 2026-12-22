@@ -2854,7 +2854,7 @@
         function cardHtml(r) {
           const safeAuthor = escapeHtml(r.author || 'Google User');
           const safeText = escapeHtml(r.text || '').slice(0, 220);
-          const cleanTime = (r.relativeTime || '').replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+          const cleanTime = (r.relativeTime || '').replace(/[\u200B-\u200D\uFEFF\uE000-\uF8FF]/g, '').trim();
           const safeTime = escapeHtml(cleanTime);
           const photo = r.profilePhoto
             ? `<img src="${r.profilePhoto}" alt="${safeAuthor}" class="w-9 h-9 rounded-full object-cover" referrerpolicy="no-referrer" />`
