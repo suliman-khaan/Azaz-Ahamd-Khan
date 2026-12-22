@@ -2899,8 +2899,10 @@
           const list = currentReviews;
           if (!list.length) return;
 
-          const cols = Math.min(perPage, list.length);
-          const gridColsClass = cols === 3 ? 'md:grid-cols-3' : cols === 2 ? 'md:grid-cols-2' : '';
+          // Always lay out the full perPage grid, even on a page with fewer
+          // reviews than that — a lone review should sit in one column
+          // (e.g. 1/3 width on desktop), not stretch to fill the row.
+          const gridColsClass = perPage === 3 ? 'md:grid-cols-3' : perPage === 2 ? 'md:grid-cols-2' : '';
           const pages = [];
           for (let i = 0; i < list.length; i += perPage) {
             pages.push(list.slice(i, i + perPage));
