@@ -44,7 +44,7 @@ async function scrapeReviews(): Promise<ScrapedReview[]> {
     await page.goto(REVIEWS_URL, { waitUntil: 'networkidle2', timeout: 20000 })
     await page.waitForSelector('.jJc9Ad', { timeout: 10000 })
 
-    const reviews = await page.evaluate(() => {
+    const rawReviews = await page.evaluate(() => {
       const cards = Array.from(document.querySelectorAll('.jJc9Ad'))
       return cards
         .map((card) => {
@@ -53,13 +53,28 @@ async function scrapeReviews(): Promise<ScrapedReview[]> {
           const ratingMatch = ratingAria.match(/(\d+(\.\d+)?)/)
           const rating = ratingMatch ? parseFloat(ratingMatch[1]) : 5
           const text = card.querySelector('.wiI7pd')?.textContent?.trim() || ''
-          const dateSpans = card.querySelectorAll('.DU9Pgb span')
-          const relativeTime = dateSpans[1]?.textContent?.trim() || ''
+          // The relative-time span sits alongside a "New" badge div; pick the
+          // span whose own text isn't empty and isn't that badge.
+          const dateSpans = Array.from(card.querySelectorAll('.DU9Pgb span'))
+          const relativeTime =
+            dateSpans
+              .map((el) => el.textContent?.trim() || '')
+              .find((t) => t && t.toLowerCase() !== 'new') || ''
           const photoEl = card.querySelector('.WEBjve img') as HTMLImageElement | null
           const profilePhoto = photoEl?.src || null
           return { author, rating, text, relativeTime, profilePhoto }
         })
         .filter((r) => r.text)
+    })
+
+    // The same review card can appear twice in the DOM (Maps keeps a hidden
+    // duplicate for its own layout reasons) — de-dupe by author + text.
+    const seen = new Set<string>()
+    const reviews = rawReviews.filter((r) => {
+      const key = `${r.author}::${r.text}`
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
     })
 
     return reviews.length ? reviews : FALLBACK_REVIEWS
